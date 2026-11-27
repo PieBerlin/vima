@@ -61,6 +61,7 @@ static  inline void flag_update_zn(Machine *machine,uint64_t result){
 
 
 Machine *init_machine();
+int main(int,char**);
 
 
 #endif // VIMA_H

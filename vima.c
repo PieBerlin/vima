@@ -122,13 +122,36 @@ void print_registers(Machine *machine){
     printf("\n\n");
 
 }
-int main(){
+void get_filename(char *buffer,char *filename){
+    int16 length = strlen(filename);
+
+    int i = length;
+    for(;filename[i] != '.';i--);
+
+    filename[i] = '\0';
+
+    snprintf(buffer, 32, "%s.vm",filename);
+
+}
+
+int main(int argc,char *argv[]){
+    if (argc < 2){
+        fprintf(stderr, "Usage: %s <filename> \n",argv[0]);
+        exit(1);
+    }
+    char *in = malloc(sizeof(char) * 32);
+    strcpy(in,argv[1]);
+    char *out = malloc(sizeof(char) * 32);
+
+
+    get_filename(out,in);
+    free(in);
 
 
 
     Machine *machine = init_machine();
 
-    Token *tokens = lexer("test.vasm");
+    Token *tokens = lexer(argv[1]);
     print_tokens(tokens);
 
     (void)machine;
@@ -138,11 +161,12 @@ int main(){
 
     print_instructions(p);
     //
-    write_program_to_file(p,"test.vm");
+    write_program_to_file(p,out);
 
     free(p);
 
-    read_program_from_file(machine,"test.vm");
+
+    read_program_from_file(machine,out);
     // create symbol table
     SYMBOL_TABLE symbol_table[SIZE_OF_SYMBOL_TABLE] ;
     create_symbol_table(symbol_table,machine);
@@ -160,6 +184,8 @@ int main(){
     print_flags(machine);
 
     print_symbol_table(symbol_table);
+
+    free(out);
 
     return 0;
 

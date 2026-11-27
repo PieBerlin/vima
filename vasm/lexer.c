@@ -5,7 +5,7 @@ FILE *open_file(char *filename,int *file_length){
     FILE *file = fopen(filename,"r");
 
     if (!file){
-        fprintf(stderr,"Unable to open file %s",filename);
+        fprintf(stderr,"Unable to open file %s\n",filename);
     }
 
     fseek(file,0,SEEK_END);
