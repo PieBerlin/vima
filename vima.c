@@ -7,6 +7,17 @@
 
 
 
+void print_flags(Machine *machine){
+    printf("++++++++++++Flags++++++++++++\n");
+    printf("ZERO FLAG\t%d\n",flag_is_set(machine,FLAG_Z));
+    printf("CARRY FLAG\t%d\n",flag_is_set(machine,FLAG_C));
+    printf("NEGATIVE FLAG\t%d\n",flag_is_set(machine,FLAG_N));
+    printf("Overflow FLAG\t%d\n",flag_is_set(machine,FLAG_V));
+    printf("+++++++++++++++++++++++++++++\n\n");
+
+
+}
+
 void print_stack(Machine *machine){
     printf("---------BOTTOM OF STACK------------\n");
     for (int i = 0; i < machine->sp; i++){
@@ -145,6 +156,9 @@ int main(){
     /* Print these for debuggin purposes */
     print_stack(machine);
     print_registers(machine);
+
+    print_flags(machine);
+
     print_symbol_table(symbol_table);
 
     return 0;

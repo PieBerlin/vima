@@ -24,10 +24,11 @@ typedef struct {
     int sp;// stack pointer
     int program_size;/* This tells us how many instuctions we have */
     Instruction *instructions;
+    uint64_t flags; // V , N , C , Z = 0000 0000 
     /*
      * uint64_t pc; // program counter
      * uint64_t fp; frame pointer
-     * uint64_t flags 
+     uint64_t flags 
      * uint64_t heap_ptr 
      * int running;
      * int haltcode ;
@@ -35,6 +36,28 @@ typedef struct {
      * */
 }Machine;
 
+// flags
+#define FLAG_Z (1UL << 0) // Zero flag
+#define FLAG_C (1UL << 1) // Carry flag
+#define FLAG_N (1UL << 2) // Negative flag
+#define FLAG_V (1UL << 3) // Overflow flag
+
+static inline void flag_set(Machine *machine,uint64_t flag) { 
+    machine->flags |= flag;
+}
+static inline void flag_clear(Machine *machine,uint64_t flag){
+    machine->flags &= ~flag;
+}
+static inline bool flag_is_set(Machine *machine,uint64_t flag){
+    return (machine->flags & flag) != 0 ;
+}
+static  inline void flag_update_zn(Machine *machine,uint64_t result){
+    if (result == 0) flag_set(machine,FLAG_Z);
+    else flag_clear(machine,FLAG_Z);
+
+    if (result & (1UL << 63)) flag_set(machine, FLAG_N);
+    else flag_clear(machine,FLAG_N);
+}
 
 
 Machine *init_machine();
