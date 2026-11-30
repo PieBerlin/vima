@@ -66,6 +66,7 @@ void read_program_from_file(Machine *machine,char *file_path){
 }
 void run_instruction(Machine *machine,SYMBOL_TABLE *symbol_table){
     int reg;
+    int jmp;
     for (int ip = 0; ip < machine->program_size; ip++){
             switch (machine->instructions[ip].op) {
                 case OP_PUSH:
@@ -92,7 +93,7 @@ void run_instruction(Machine *machine,SYMBOL_TABLE *symbol_table){
 
                     break;
                 case OP_JMP:
-                    int jmp = check_for_label(symbol_table,machine->instructions[ip].operand[1].label);
+                    jmp = check_for_label(symbol_table,machine->instructions[ip].operand[1].label);
                     if (jmp < 0){
                         fprintf(stderr, "Label %s not defined\n",
                                 machine->instructions[ip].operand[1].label);
@@ -107,6 +108,13 @@ void run_instruction(Machine *machine,SYMBOL_TABLE *symbol_table){
                 case OP_DEC:
                     reg = machine->instructions[ip].operand[1].reg;
                     machine->regs[reg] -= 1;
+                    flag_update_zn(machine,machine->regs[reg]);
+                    break;
+                case OP_JZ:
+                    jmp = check_for_label(symbol_table,machine->instructions[ip].operand[1].label);
+                    if (flag_is_set(machine,FLAG_Z)){
+                        ip = jmp;
+                    }
                     break;
                 case OP_PRINT:
                     break;

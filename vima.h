@@ -53,10 +53,14 @@ static inline bool flag_is_set(Machine *machine,uint64_t flag){
     return (machine->flags & flag) != 0 ;
 }
 static  inline void flag_update_zn(Machine *machine,uint64_t result){
-    if (result == 0) flag_set(machine,FLAG_Z);
+    if (result == 0) {
+        flag_set(machine,FLAG_Z);
+    }
     else flag_clear(machine,FLAG_Z);
 
-    if (result & (1UL << 63)) flag_set(machine, FLAG_N);
+    if (result & (1UL << 63)) {
+        flag_set(machine, FLAG_N);
+    }
     else flag_clear(machine,FLAG_N);
 }
 

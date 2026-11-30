@@ -1,11 +1,13 @@
-push 100 
 push 200 
 mov R2,50
+mov R0,3  
+dec R0
+dec R0 
+jz End
 
 
 main: 
     push 3
 
 End: 
-     mov R0 , 10
      mov R3 , R2 

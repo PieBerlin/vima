@@ -18,18 +18,13 @@ OpType opcode_from_name(char *name){
         return OP_DEC;
     else if (strcmp(name,"inc") == 0)
         return OP_INC;
+    else if (strcmp(name,"jz") == 0) {
+        return OP_JZ;
+    }
 
     return OP_UNKNOWN;
 
 }
-/*
-typedef struct {
-    OpType op;
-    int line;
-    Operand operand;
-    char label_name[64]; // if OP_LABEL .. implement this later
-    uint64_t address;
-}Instruction;*/
 
 void print_operands(Instruction instruction){
     int i = 0;
@@ -225,6 +220,18 @@ Parser *parser(Token *tokens){
                         i += 2;
                         free(reg);
 
+                    }
+
+                    /* Handle jz instruction */
+                    else if (type == OP_JZ){
+                        if(tokens[i+1].type != TYPE_IDENT){
+                            fprintf(stderr, "Expected a label after jz line %d\n",tokens[i].line);
+                            exit(1);
+                        }
+                        inst->operand[1].operandtype = OPERAND_LABEL;
+                        strcpy(inst->operand[1].label,tokens[i+1].value);
+                        inst->operand_count = 1;
+                        i+=2;
                     }
 
 
