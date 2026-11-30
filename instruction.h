@@ -44,7 +44,8 @@ typedef struct {
 typedef struct {
     OpType op;
     int line;
-    Operand operand;
+    Operand operand[3];
+    int operand_count;
     char label_name[32]; // if OP_LABEL .. implement this later
     uint64_t address;
 }Instruction;

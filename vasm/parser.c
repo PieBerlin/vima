@@ -31,35 +31,40 @@ typedef struct {
     uint64_t address;
 }Instruction;*/
 
-
-void print_instructions(Parser *parser){
+void print_operands(Instruction instruction){
     int i = 0;
-    while(i < parser->instr_count){
-        printf("Opcode : %d Address : %lu ",parser->instructions[i].op,parser->instructions[i].address);
-        
-        // Print a lebel with mire information
-        if(parser->instructions[i].op == OP_LABEL){
-            printf("Label definition %s ",
-                    parser->instructions[i].label_name);
-        }
-        switch(parser->instructions[i].operand.operandtype){
+    while (i <= instruction.operand_count){
+        switch(instruction.operand[i].operandtype){
             case OPERAND_NONE:
                 printf(" ");
                 break;
             case OPERAND_IMMEDIATE:
-                printf("Operand Immediate : %lu",parser->instructions[i].operand.imed);
+                printf(" Operand Immediate : %lu",instruction.operand[i].imed);
                 break;
             case OPERAND_REGISTER:
-                printf("Operand Register : R%d",parser->instructions[i].operand.reg);
+                printf(" Operand Register : R%d",instruction.operand[i].reg);
                 break;
             case OPERAND_MEMORY:
                 break;
             case OPERAND_LABEL: 
-                printf("Operand Label : %s",parser->instructions[i].operand.label);
+                printf(" Operand Label : %s",instruction.operand[i].label);
                 break;
 
-
         }
+        i++;
+    }
+}
+
+void print_instructions(Parser *parser){
+    int i = 0;
+    while(i < parser->instr_count){
+        printf("Opcode : %d Address : %lu",parser->instructions[i].op,parser->instructions[i].address);
+        // Print a label with mire information
+        if(parser->instructions[i].op == OP_LABEL){
+            printf("  Label definition %s",
+                    parser->instructions[i].label_name);
+        }
+        print_operands(parser->instructions[i]);
         printf("\tLine %d\n",parser->instructions[i].line);
         i++;
     }
@@ -80,12 +85,14 @@ Parser *parser(Token *tokens){
                 /*check for a label definition.An identifier followed by a colon  "main:" */
                 if (tokens[i + 1].type == TYPE_COLON){
                     inst->op = OP_LABEL;
-                    inst->operand.operandtype = OPERAND_NONE;
+                    inst->operand[1].operandtype = OPERAND_NONE;
                     strcpy(inst->label_name,tokens[i].value);
 
                     inst->line = tokens[i].line;
+                    inst->operand_count = 0;
 
                     i += 2;
+
 
                 }else{
 
@@ -105,15 +112,15 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
                         if (tokens[i+1].type == TYPE_INT){
-                            inst->operand.imed = atoi(tokens[i+1].value);
-                            inst->operand.operandtype = OPERAND_IMMEDIATE;
+                            inst->operand[1].imed = atoi(tokens[i+1].value);
+                            inst->operand[1].operandtype = OPERAND_IMMEDIATE;
                         }else if (tokens[i+1].type == TYPE_REG){
                             strcpy(reg,tokens[i + 1].value);
-                            inst->operand.reg = atoi(reg+1);
-                            inst->operand.operandtype = OPERAND_REGISTER;
+                            inst->operand[1].reg = atoi(reg+1);
+                            inst->operand[1].operandtype = OPERAND_REGISTER;
 
                         }
-
+                        inst->operand_count = 1;
 
                         i += 2;
                         free(reg);
@@ -131,8 +138,9 @@ Parser *parser(Token *tokens){
                             Current usable registers will be 0-8
                         */
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand.reg = atoi(reg+1);
-                        inst->operand.operandtype = OPERAND_REGISTER;
+                        inst->operand[1].reg = atoi(reg+1);
+                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        inst->operand_count = 1;
 
                         i += 2;
                         free(reg);
@@ -141,8 +149,8 @@ Parser *parser(Token *tokens){
                     /* Handle move instruction */
                     else if (type == OP_MOV){
                         // check the next token 
-                        if(tokens[i+1].type != TYPE_REG || tokens[i+2].type != TYPE_COMMA || 
-                                tokens[i+3].type != TYPE_INT){
+                        if((tokens[i+1].type != TYPE_REG || tokens[i+2].type != TYPE_COMMA) && 
+                                (tokens[i+3].type != TYPE_INT || tokens[i+3].type != TYPE_REG)){
                             printf("Invalid arguments for mov instruction line %d\n",
                                     tokens[i].line);
                             exit(1);
@@ -152,9 +160,21 @@ Parser *parser(Token *tokens){
                          * the first is the register 
                          * the second in an Immediate value */
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand.reg = atoi(reg+1);
-                        inst->operand.operandtype = OPERAND_REGISTER;
-                        inst->operand.imed = atoi(tokens[i+3].value);
+                        inst->operand[1].reg = atoi(reg+1);
+                        inst->operand[1].operandtype = OPERAND_REGISTER;
+
+                        // second operand
+                        // case int
+                        if (tokens[i+3].type == TYPE_INT ){
+                            inst->operand[2].imed = atoi(tokens[i+3].value);
+                            inst->operand[2].operandtype = OPERAND_IMMEDIATE;
+                        }else{/* case register */
+                            strcpy(reg,tokens[i+3].value);
+                            inst->operand[1].reg = atoi(reg+1);
+                            inst->operand[1].operandtype = OPERAND_REGISTER;
+
+                        }
+                        inst->operand_count = 2;
                         
                         i += 4;
                         free(reg);
@@ -169,8 +189,9 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
 
-                        inst->operand.operandtype = OPERAND_LABEL;
-                        strcpy(inst->operand.label,tokens[i+1].value);
+                        inst->operand[1].operandtype = OPERAND_LABEL;
+                        strcpy(inst->operand[1].label,tokens[i+1].value);
+                        inst->operand_count = 1;
                         i += 2;
                     }
                     /*Handle inc instruction */
@@ -182,8 +203,9 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand.reg = atoi(reg+1);
-                        inst->operand.operandtype = OPERAND_REGISTER;
+                        inst->operand[1].reg = atoi(reg+1);
+                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        inst->operand_count = 1;
                         i += 2;
                         free(reg);
 
@@ -197,8 +219,9 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand.reg = atoi(reg+1);
-                        inst->operand.operandtype = OPERAND_REGISTER;
+                        inst->operand[1].reg = atoi(reg+1);
+                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        inst->operand_count = 1;
                         i += 2;
                         free(reg);
 

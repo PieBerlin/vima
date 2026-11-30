@@ -69,37 +69,37 @@ void run_instruction(Machine *machine,SYMBOL_TABLE *symbol_table){
     for (int ip = 0; ip < machine->program_size; ip++){
             switch (machine->instructions[ip].op) {
                 case OP_PUSH:
-                    if (machine->instructions[ip].operand.operandtype == OPERAND_IMMEDIATE)
-                        push(machine,machine->instructions[ip].operand.imed);
-                    else if (machine->instructions[ip].operand.operandtype == OPERAND_REGISTER){
-                        reg = machine->instructions[ip].operand.reg;
+                    if (machine->instructions[ip].operand[1].operandtype == OPERAND_IMMEDIATE)
+                        push(machine,machine->instructions[ip].operand[1].imed);
+                    else if (machine->instructions[ip].operand[1].operandtype == OPERAND_REGISTER){
+                        reg = machine->instructions[ip].operand[1].reg;
                         push(machine,machine->regs[reg]);
                     }
                     break;
                 case OP_POP:
-                    reg = machine->instructions[ip].operand.reg;
+                    reg = machine->instructions[ip].operand[1].reg;
                     machine->regs[reg] = pop(machine);
                     break;
                 case OP_MOV:
-                    reg = machine->instructions[ip].operand.reg;
-                    uint64_t value = machine->instructions[ip].operand.imed;
+                    reg = machine->instructions[ip].operand[1].reg;
+                    uint64_t value = machine->instructions[ip].operand[1].imed;
                     mov(machine,reg,value);
                     break;
                 case OP_JMP:
-                    int jmp = check_for_label(symbol_table,machine->instructions[ip].operand.label);
+                    int jmp = check_for_label(symbol_table,machine->instructions[ip].operand[1].label);
                     if (jmp < 0){
                         fprintf(stderr, "Label %s not defined\n",
-                                machine->instructions[ip].operand.label);
+                                machine->instructions[ip].operand[1].label);
                         exit(1);
                     }
                     ip = jmp;
                     break;
                 case OP_INC:
-                    reg = machine->instructions[ip].operand.reg;
+                    reg = machine->instructions[ip].operand[1].reg;
                     machine->regs[reg] += 1;
                     break;
                 case OP_DEC:
-                    reg = machine->instructions[ip].operand.reg;
+                    reg = machine->instructions[ip].operand[1].reg;
                     machine->regs[reg] -= 1;
                     break;
                 case OP_PRINT:
