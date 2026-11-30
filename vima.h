@@ -9,8 +9,9 @@
 #include "instruction.h"
 #include "./include/types.h"
 
+
 #define MAX_STACK_SIZE       1024
-#define MAX_INSTRUCTION_SIZE 10240
+#define MAX_INSTRUCTION_SIZE 1048576 // (1024*1024) 1MB
 #define MAX_REGISTERS           16
 #define SIZE_OF_SYMBOL_TABLE       1024
 
