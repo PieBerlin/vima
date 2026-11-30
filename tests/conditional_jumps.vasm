@@ -1,0 +1,11 @@
+push 100 
+push 200 
+mov R2,50
+
+
+main: 
+    push 3
+
+End: 
+     mov R0 , 10
+     mov R3 , R2 

@@ -82,8 +82,14 @@ void run_instruction(Machine *machine,SYMBOL_TABLE *symbol_table){
                     break;
                 case OP_MOV:
                     reg = machine->instructions[ip].operand[1].reg;
-                    uint64_t value = machine->instructions[ip].operand[1].imed;
-                    mov(machine,reg,value);
+                    if (machine->instructions[ip].operand[2].operandtype == OPERAND_IMMEDIATE){
+                        uint64_t value = machine->instructions[ip].operand[2].imed;
+                        mov(machine,reg,value);
+                    } else if(machine->instructions[ip].operand[2].operandtype == OPERAND_REGISTER){
+                        int reg_ = machine->instructions[ip].operand[2].reg;
+                        machine->regs[reg] = machine->regs[reg_];
+                    }
+
                     break;
                 case OP_JMP:
                     int jmp = check_for_label(symbol_table,machine->instructions[ip].operand[1].label);

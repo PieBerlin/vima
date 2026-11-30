@@ -170,8 +170,8 @@ Parser *parser(Token *tokens){
                             inst->operand[2].operandtype = OPERAND_IMMEDIATE;
                         }else{/* case register */
                             strcpy(reg,tokens[i+3].value);
-                            inst->operand[1].reg = atoi(reg+1);
-                            inst->operand[1].operandtype = OPERAND_REGISTER;
+                            inst->operand[2].reg = atoi(reg+1);
+                            inst->operand[2].operandtype = OPERAND_REGISTER;
 
                         }
                         inst->operand_count = 2;
