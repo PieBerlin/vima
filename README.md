@@ -26,3 +26,7 @@ exactly in some instances.
  - R7
  - R8
  - R9
+
+
+### ASM instructions 
+- The assembly language is implemented in lower case only. Your identifiers can use Uppercase but alphanumeric only.
