@@ -104,6 +104,7 @@ void run_instruction(Machine *machine,SYMBOL_TABLE *symbol_table){
                 case OP_INC:
                     reg = machine->instructions[ip].operand[0].reg;
                     machine->regs[reg] += 1;
+                    flag_update_zn(machine,machine->regs[reg]);
                     break;
                 case OP_DEC:
                     reg = machine->instructions[ip].operand[0].reg;
@@ -116,6 +117,36 @@ void run_instruction(Machine *machine,SYMBOL_TABLE *symbol_table){
                         ip = jmp;
                     }
                     break;
+                case OP_JNZ:
+                    jmp = check_for_label(symbol_table,machine->instructions[ip].operand[0].label);
+                    if(!flag_is_set(machine,FLAG_Z)){
+                        ip = jmp;
+                    }
+                    break;
+                case OP_CMP:
+                    /* calculate the difference btwn dst and src  
+                     * Then push it in the stack , we'll acces it later 
+                     * This instruction sets the NEGATIVE ,ZERO, Carry , Overflow flags  */
+                    int dst_reg = machine->instructions[ip].operand[0].reg;
+                    int src_reg = machine->instructions[ip].operand[1].reg;
+
+                    uint64_t a = machine->regs[dst_reg] ;
+                    uint64_t b = machine->regs[src_reg] ;
+                    uint64_t diff =  a - b; 
+
+                    machine->flags = 0;// cmp clears all flags 
+                    flag_update_zn(machine,diff);
+                    // Carry : unsigned borrow; If a < b, we borrpowed. 
+                    if(a < b ) flag_set(machine,FLAG_C); else flag_clear(machine,FLAG_C);
+
+                    push(machine,diff);
+                    // Overflow: sined overflow for subtraction 
+                    // (a positive, b negative , result negative) OR vice versa
+                    // Formula: ((a^b) & (a^diff)) has sign bit set
+                    if ( ((a ^ b) & (a ^ diff)) & (1ULL<< 63)) flag_set(machine,FLAG_V);
+                    
+                    break;
+
                 case OP_PRINT:
                     break;
                 default:
@@ -164,6 +195,7 @@ int main(int argc,char *argv[]){
 
 
     Machine *machine = init_machine();
+
 
     Token *tokens = lexer(argv[1]);
     print_tokens(tokens);

@@ -1,0 +1,5 @@
+push 20 
+mov R0 , 20 
+mov R1 , 10 
+cmp R0 , R1
+cmp R1 , R0

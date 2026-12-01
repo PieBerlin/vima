@@ -1,9 +1,9 @@
 push 200 
 mov R2,50
-mov R0,3  
+mov R0,2  
 dec R0
-dec R0 
 jz End
+jnz NZ 
 
 
 main: 
@@ -11,3 +11,7 @@ main:
 
 End: 
      mov R3 , R2 
+
+NZ:
+    mov R5, 20 
+    push 60

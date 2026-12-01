@@ -18,9 +18,13 @@ OpType opcode_from_name(char *name){
         return OP_DEC;
     else if (strcmp(name,"inc") == 0)
         return OP_INC;
-    else if (strcmp(name,"jz") == 0) {
+    else if (strcmp(name,"jz") == 0) 
         return OP_JZ;
-    }
+    else if(strcmp(name,"jnz") == 0)
+        return OP_JNZ;
+    else if (strcmp(name,"cmp") == 0)
+        return OP_CMP;
+    
 
     return OP_UNKNOWN;
 
@@ -232,6 +236,37 @@ Parser *parser(Token *tokens){
                         strcpy(inst->operand[0].label,tokens[i+1].value);
                         inst->operand_count = 1;
                         i+=2;
+                    }
+                    /* Handle jnz */
+                    else if (type == OP_JNZ){
+                        if(tokens[i+1].type != TYPE_IDENT){
+                            fprintf(stderr, "Expected a label after jnz line %d\n",tokens[i].line);
+                            exit(1);
+                        }
+                        inst->operand[1].operandtype = OPERAND_LABEL;
+                        strcpy(inst->operand[0].label,tokens[i+1].value);
+                        inst->operand_count = 1;
+                        i+=2;
+                    }
+                    /* Handle cmp */
+                    else if(type == OP_CMP){
+                        if(tokens[i+1].type != TYPE_REG || tokens[i+2].type != TYPE_COMMA ||
+                                tokens[i+3].type != TYPE_REG){
+                            fprintf(stderr, "Expected a label after jnz line %d\n",tokens[i].line);
+                            exit(1);
+                        }
+                        // first operand 
+                        inst->operand[0].operandtype = OPERAND_REGISTER;
+                        strcpy(reg,tokens[i + 1].value);
+                        inst->operand[0].reg = atoi(reg+1);
+                        // second operand 
+                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        strcpy(reg,tokens[i + 3].value);
+                        inst->operand[1].reg = atoi(reg+1);
+                        inst->operand_count = 2;
+                        i += 4;
+                        free(reg);
+
                     }
 
 
