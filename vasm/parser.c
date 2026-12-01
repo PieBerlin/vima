@@ -28,7 +28,7 @@ OpType opcode_from_name(char *name){
 
 void print_operands(Instruction instruction){
     int i = 0;
-    while (i <= instruction.operand_count){
+    while (i < instruction.operand_count){
         switch(instruction.operand[i].operandtype){
             case OPERAND_NONE:
                 printf(" ");
@@ -56,7 +56,7 @@ void print_instructions(Parser *parser){
         printf("Opcode : %d Address : %lu",parser->instructions[i].op,parser->instructions[i].address);
         // Print a label with mire information
         if(parser->instructions[i].op == OP_LABEL){
-            printf("  Label definition %s",
+            printf(" Label definition %s",
                     parser->instructions[i].label_name);
         }
         print_operands(parser->instructions[i]);
@@ -80,7 +80,7 @@ Parser *parser(Token *tokens){
                 /*check for a label definition.An identifier followed by a colon  "main:" */
                 if (tokens[i + 1].type == TYPE_COLON){
                     inst->op = OP_LABEL;
-                    inst->operand[1].operandtype = OPERAND_NONE;
+                    inst->operand[0].operandtype = OPERAND_NONE;
                     strcpy(inst->label_name,tokens[i].value);
 
                     inst->line = tokens[i].line;
@@ -107,12 +107,12 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
                         if (tokens[i+1].type == TYPE_INT){
-                            inst->operand[1].imed = atoi(tokens[i+1].value);
-                            inst->operand[1].operandtype = OPERAND_IMMEDIATE;
+                            inst->operand[0].imed = atoi(tokens[i+1].value);
+                            inst->operand[0].operandtype = OPERAND_IMMEDIATE;
                         }else if (tokens[i+1].type == TYPE_REG){
                             strcpy(reg,tokens[i + 1].value);
-                            inst->operand[1].reg = atoi(reg+1);
-                            inst->operand[1].operandtype = OPERAND_REGISTER;
+                            inst->operand[0].reg = atoi(reg+1);
+                            inst->operand[0].operandtype = OPERAND_REGISTER;
 
                         }
                         inst->operand_count = 1;
@@ -133,8 +133,8 @@ Parser *parser(Token *tokens){
                             Current usable registers will be 0-8
                         */
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand[1].reg = atoi(reg+1);
-                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        inst->operand[0].reg = atoi(reg+1);
+                        inst->operand[0].operandtype = OPERAND_REGISTER;
                         inst->operand_count = 1;
 
                         i += 2;
@@ -155,18 +155,18 @@ Parser *parser(Token *tokens){
                          * the first is the register 
                          * the second in an Immediate value */
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand[1].reg = atoi(reg+1);
-                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        inst->operand[0].reg = atoi(reg+1);
+                        inst->operand[0].operandtype = OPERAND_REGISTER;
 
                         // second operand
                         // case int
                         if (tokens[i+3].type == TYPE_INT ){
-                            inst->operand[2].imed = atoi(tokens[i+3].value);
-                            inst->operand[2].operandtype = OPERAND_IMMEDIATE;
+                            inst->operand[1].imed = atoi(tokens[i+3].value);
+                            inst->operand[1].operandtype = OPERAND_IMMEDIATE;
                         }else{/* case register */
                             strcpy(reg,tokens[i+3].value);
-                            inst->operand[2].reg = atoi(reg+1);
-                            inst->operand[2].operandtype = OPERAND_REGISTER;
+                            inst->operand[1].reg = atoi(reg+1);
+                            inst->operand[1].operandtype = OPERAND_REGISTER;
 
                         }
                         inst->operand_count = 2;
@@ -185,7 +185,7 @@ Parser *parser(Token *tokens){
                         }
 
                         inst->operand[1].operandtype = OPERAND_LABEL;
-                        strcpy(inst->operand[1].label,tokens[i+1].value);
+                        strcpy(inst->operand[0].label,tokens[i+1].value);
                         inst->operand_count = 1;
                         i += 2;
                     }
@@ -198,8 +198,8 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand[1].reg = atoi(reg+1);
-                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        inst->operand[0].reg = atoi(reg+1);
+                        inst->operand[0].operandtype = OPERAND_REGISTER;
                         inst->operand_count = 1;
                         i += 2;
                         free(reg);
@@ -214,8 +214,8 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
                         strcpy(reg,tokens[i + 1].value);
-                        inst->operand[1].reg = atoi(reg+1);
-                        inst->operand[1].operandtype = OPERAND_REGISTER;
+                        inst->operand[0].reg = atoi(reg+1);
+                        inst->operand[0].operandtype = OPERAND_REGISTER;
                         inst->operand_count = 1;
                         i += 2;
                         free(reg);
@@ -229,7 +229,7 @@ Parser *parser(Token *tokens){
                             exit(1);
                         }
                         inst->operand[1].operandtype = OPERAND_LABEL;
-                        strcpy(inst->operand[1].label,tokens[i+1].value);
+                        strcpy(inst->operand[0].label,tokens[i+1].value);
                         inst->operand_count = 1;
                         i+=2;
                     }
